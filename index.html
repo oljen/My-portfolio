@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ogulcan Gurelli - Robotics & AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pixel-blue: #00FFFF;
+            --pixel-pink: #FF00FF;
+            --pixel-green: #00FF00;
+            --pixel-yellow: #FFFF00;
+            --dark-bg: #0a0a0a;
+            --darker-bg: #000000;
+            --card-bg: #1a1a1a;
+            --text-primary: #FFFFFF;
+            --text-secondary: #CCCCCC;
+            --border-color: #00FFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background: var(--darker-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+            font-size: 20px;
+            image-rendering: pixelated;
+        }
+
+        /* Pixel grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 255, 0.03) 2px, rgba(0, 255, 255, 0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 255, 255, 0.03) 2px, rgba(0, 255, 255, 0.03) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Subtle animated stars */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(1px 1px at 20% 30%, var(--pixel-blue), transparent),
+                radial-gradient(1px 1px at 60% 70%, var(--pixel-pink), transparent),
+                radial-gradient(1px 1px at 50% 50%, var(--pixel-green), transparent),
+                radial-gradient(1px 1px at 80% 10%, var(--pixel-yellow), transparent),
+                radial-gradient(1px 1px at 90% 60%, var(--pixel-blue), transparent),
+                radial-gradient(1px 1px at 30% 80%, var(--pixel-pink), transparent);
+            background-size: 200% 200%;
+            background-position: 0% 0%;
+            animation: starTwinkle 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Pixel corner decorations */
+        .pixel-corner {
+            width: 20px;
+            height: 20px;
+            position: absolute;
+            background: var(--border-color);
+            image-rendering: pixelated;
+        }
+
+        .pixel-corner::before,
+        .pixel-corner::after {
+            content: '';
+            position: absolute;
+            background: var(--border-color);
+        }
+
+        /* Header */
+        header {
+            padding: 3rem 0;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            text-align: center;
+            padding: 3rem 2rem;
+            border: 3px dashed var(--border-color);
+            position: relative;
+            background: rgba(0, 255, 255, 0.03);
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1.2rem, 4vw, 2.5rem);
+            color: var(--pixel-blue);
+            letter-spacing: 0.05em;
+            margin-bottom: 1.5rem;
+            position: relative;
+            text-shadow: 
+                3px 3px 0px var(--pixel-pink),
+                6px 6px 0px rgba(255, 0, 255, 0.3);
+            animation: pixelGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes pixelGlow {
+            0%, 100% {
+                text-shadow: 
+                    3px 3px 0px var(--pixel-pink),
+                    6px 6px 0px rgba(255, 0, 255, 0.3);
+            }
+            50% {
+                text-shadow: 
+                    3px 3px 0px var(--pixel-green),
+                    6px 6px 0px rgba(0, 255, 0, 0.3);
+            }
+        }
+
+        .subtitle {
+            font-family: 'VT323', monospace;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .affiliation {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: var(--pixel-green);
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--card-bg);
+            border: 2px solid var(--pixel-pink);
+            padding: 0.5rem 1rem;
+            position: relative;
+            font-size: 1rem;
+            box-shadow: 4px 4px 0px rgba(255, 0, 255, 0.4);
+        }
+
+        .badge::before {
+            content: '[';
+            color: var(--pixel-pink);
+            margin-right: 0.3rem;
+        }
+
+        .badge::after {
+            content: ']';
+            color: var(--pixel-pink);
+            margin-left: 0.3rem;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 2rem 0;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        nav a {
+            font-family: 'Press Start 2P', monospace;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--pixel-blue);
+            background: var(--card-bg);
+            transition: all 0.2s ease;
+            position: relative;
+            box-shadow: 4px 4px 0px rgba(0, 255, 255, 0.4);
+        }
+
+        nav a:hover {
+            background: var(--pixel-blue);
+            color: var(--darker-bg);
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px rgba(0, 255, 255, 0.4);
+        }
+
+        nav a:active {
+            transform: translate(4px, 4px);
+            box-shadow: none;
+        }
+
+        /* Main sections */
+        section {
+            margin: 4rem 0;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        section:nth-child(2) { animation-delay: 0.2s; }
+        section:nth-child(3) { animation-delay: 0.4s; }
+        section:nth-child(4) { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            margin-bottom: 2rem;
+            color: var(--pixel-yellow);
+            position: relative;
+            display: inline-block;
+            padding: 1rem 1.5rem;
+            border: 3px solid var(--pixel-yellow);
+            background: var(--card-bg);
+            box-shadow: 6px 6px 0px rgba(255, 255, 0, 0.3);
+        }
+
+        .section-title::before {
+            content: '▶';
+            color: var(--pixel-pink);
+            margin-right: 1rem;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.3; }
+        }
+
+        /* About section */
+        .about-content {
+            background: var(--card-bg);
+            border: 3px dashed var(--pixel-blue);
+            padding: 2.5rem;
+            position: relative;
+            box-shadow: 8px 8px 0px rgba(0, 255, 255, 0.2);
+            line-height: 1.8;
+        }
+
+        .about-content::before {
+            content: '■';
+            position: absolute;
+            top: -12px;
+            left: -12px;
+            color: var(--pixel-blue);
+            font-size: 1.5rem;
+            background: var(--darker-bg);
+            padding: 0 0.25rem;
+        }
+
+        .about-content::after {
+            content: '■';
+            position: absolute;
+            bottom: -12px;
+            right: -12px;
+            color: var(--pixel-blue);
+            font-size: 1.5rem;
+            background: var(--darker-bg);
+            padding: 0 0.25rem;
+        }
+
+        .about-content p {
+            margin-bottom: 1.2rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Skills section */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .skill-category {
+            background: var(--card-bg);
+            border: 3px solid var(--pixel-pink);
+            padding: 2rem;
+            transition: all 0.2s ease;
+            position: relative;
+            box-shadow: 6px 6px 0px rgba(255, 0, 255, 0.3);
+        }
+
+        .skill-category::before {
+            content: '●';
+            position: absolute;
+            top: -12px;
+            left: 1rem;
+            color: var(--pixel-pink);
+            font-size: 1.5rem;
+            background: var(--darker-bg);
+            padding: 0 0.25rem;
+        }
+
+        .skill-category:hover {
+            transform: translate(3px, 3px);
+            box-shadow: 3px 3px 0px rgba(255, 0, 255, 0.3);
+            border-color: var(--pixel-yellow);
+        }
+
+        .skill-category:hover::before {
+            color: var(--pixel-yellow);
+        }
+
+        .skill-category h3 {
+            font-family: 'Press Start 2P', monospace;
+            color: var(--pixel-pink);
+            margin-bottom: 1.5rem;
+            font-size: 0.75rem;
+            line-height: 1.6;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .skill-tag {
+            background: var(--darker-bg);
+            border: 2px solid var(--pixel-blue);
+            padding: 0.4rem 0.9rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            font-family: 'VT323', monospace;
+            font-size: 1.1rem;
+        }
+
+        .skill-tag:hover {
+            background: var(--pixel-blue);
+            color: var(--darker-bg);
+            transform: scale(1.05);
+            cursor: default;
+        }
+
+        /* Projects section */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border: 3px solid var(--pixel-green);
+            padding: 2rem;
+            transition: all 0.2s ease;
+            position: relative;
+            box-shadow: 6px 6px 0px rgba(0, 255, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .project-card.featured {
+            grid-column: 1 / -1;
+            border-color: var(--pixel-yellow);
+            box-shadow: 8px 8px 0px rgba(255, 255, 0, 0.3);
+        }
+
+        .project-card.featured::before {
+            content: '⭐ PUBLICATION';
+            position: absolute;
+            top: -12px;
+            left: 1rem;
+            background: var(--darker-bg);
+            color: var(--pixel-yellow);
+            padding: 0 0.5rem;
+            font-size: 0.9rem;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+        }
+
+        .project-card::after {
+            content: '■';
+            position: absolute;
+            bottom: -12px;
+            right: -12px;
+            color: var(--pixel-green);
+            font-size: 1.5rem;
+            background: var(--darker-bg);
+            padding: 0 0.25rem;
+        }
+
+        .project-card.featured::after {
+            color: var(--pixel-yellow);
+        }
+
+        .project-card:hover {
+            transform: translate(3px, 3px);
+            box-shadow: 3px 3px 0px rgba(0, 255, 0, 0.3);
+            border-color: var(--pixel-blue);
+        }
+
+        .project-card.featured:hover {
+            box-shadow: 4px 4px 0px rgba(255, 255, 0, 0.3);
+        }
+
+        .project-card:hover::after {
+            color: var(--pixel-blue);
+        }
+
+        .project-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .project-card h3 {
+            font-family: 'Press Start 2P', monospace;
+            color: var(--pixel-green);
+            font-size: 0.75rem;
+            line-height: 1.6;
+        }
+
+        .project-card.featured h3 {
+            color: var(--pixel-yellow);
+            font-size: 0.85rem;
+        }
+
+        .project-type {
+            font-family: 'VT323', monospace;
+            color: var(--pixel-blue);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-top: 2px dotted rgba(0, 255, 255, 0.3);
+            border-bottom: 2px dotted rgba(0, 255, 255, 0.3);
+        }
+
+        .tech-pill {
+            background: var(--darker-bg);
+            border: 1px solid var(--pixel-pink);
+            padding: 0.2rem 0.7rem;
+            font-size: 0.9rem;
+            color: var(--pixel-pink);
+            font-family: 'VT323', monospace;
+            font-size: 1rem;
+        }
+
+        .project-description {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            flex-grow: 1;
+        }
+
+        .project-timeline {
+            font-family: 'VT323', monospace;
+            color: var(--pixel-blue);
+            font-size: 1.1rem;
+            margin-top: auto;
+        }
+
+        .project-timeline::before {
+            content: '📅 ';
+        }
+
+        .project-authors {
+            font-family: 'VT323', monospace;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-style: italic;
+            margin-top: auto;
+            padding-top: 0.5rem;
+            border-top: 2px dotted rgba(255, 255, 0, 0.3);
+        }
+
+        .project-authors::before {
+            content: '✍ ';
+            color: var(--pixel-yellow);
+        }
+
+        /* Contact section */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .contact-item {
+            background: var(--card-bg);
+            border: 3px solid var(--pixel-green);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 6px 6px 0px rgba(0, 255, 0, 0.3);
+        }
+
+        .contact-item:hover {
+            transform: translate(3px, 3px);
+            box-shadow: 3px 3px 0px rgba(0, 255, 0, 0.3);
+            border-color: var(--pixel-blue);
+        }
+
+        .contact-item svg {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 1rem;
+            fill: var(--pixel-green);
+            filter: drop-shadow(2px 2px 0px rgba(0, 255, 0, 0.5));
+        }
+
+        .contact-item:hover svg {
+            fill: var(--pixel-blue);
+            filter: drop-shadow(2px 2px 0px rgba(0, 255, 255, 0.5));
+        }
+
+        .contact-item h3 {
+            font-family: 'Press Start 2P', monospace;
+            color: var(--pixel-green);
+            margin-bottom: 1rem;
+            font-size: 0.7rem;
+            line-height: 1.6;
+        }
+
+        .contact-item:hover h3 {
+            color: var(--pixel-blue);
+        }
+
+        .contact-item a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+            word-break: break-word;
+            font-size: 1.1rem;
+        }
+
+        .contact-item a:hover {
+            color: var(--pixel-yellow);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 4rem;
+            border-top: 3px dashed var(--pixel-blue);
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        footer::before {
+            content: '◆ ◆ ◆';
+            display: block;
+            color: var(--pixel-pink);
+            margin-bottom: 1rem;
+            letter-spacing: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1.5rem;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: center;
+            }
+
+            nav a {
+                font-size: 0.6rem;
+                padding: 0.6rem 1.2rem;
+            }
+
+            h1 {
+                font-size: 1rem;
+                line-height: 1.8;
+            }
+
+            .section-title {
+                font-size: 0.8rem;
+            }
+
+            .about-content {
+                padding: 1.5rem;
+            }
+
+            .skill-category {
+                padding: 1.5rem;
+            }
+
+            .skill-category h3 {
+                font-size: 0.65rem;
+            }
+
+            .contact-item h3 {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>OGULCAN<br>GURELLI</h1>
+                <p class="subtitle">[ Robotics & AI Engineer ]</p>
+                <div class="affiliation">
+                    <span class="badge">Google DeepMind Scholar</span>
+                    <span class="badge">MSc Robotics & AI @ UCL</span>
+                </div>
+            </div>
+            
+            <nav>
+                <a href="#about">About</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </header>
+
+        <main>
+            <section id="about">
+                <h2 class="section-title">About</h2>
+                <div class="about-content">
+                    <p>
+                        I'm a Google DeepMind Scholar pursuing my MSc in Robotics and Artificial Intelligence at University College London. My work focuses on developing intelligent robotic systems that bridge the gap between theoretical AI research and practical real-world applications.
+                    </p>
+                    <p>
+                        With a strong foundation in machine learning, computer vision, and autonomous systems, I'm passionate about creating technologies that can perceive, learn, and interact with the physical world. I'm particularly interested in embodied AI, reinforcement learning, and how we can make robots more capable and reliable partners in complex environments.
+                    </p>
+                    <p>
+                        Currently seeking internship opportunities where I can contribute to cutting-edge robotics and AI projects while learning from world-class teams pushing the boundaries of what's possible.
+                    </p>
+                </div>
+            </section>
+
+            <section id="skills">
+                <h2 class="section-title">Technical Skills</h2>
+                <div class="skills-grid">
+                    <div class="skill-category">
+                        <h3>AI & Machine Learning</h3>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Deep Learning</span>
+                            <span class="skill-tag">Neural Networks</span>
+                            <span class="skill-tag">Reinforcement Learning</span>
+                            <span class="skill-tag">Computer Vision</span>
+                            <span class="skill-tag">NLP</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <h3>Robotics</h3>
+                        <div class="skill-tags">
+                            <span class="skill-tag">ROS</span>
+                            <span class="skill-tag">Motion Planning</span>
+                            <span class="skill-tag">SLAM</span>
+                            <span class="skill-tag">Control Systems</span>
+                            <span class="skill-tag">Sensor Fusion</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <h3>Programming</h3>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Python</span>
+                            <span class="skill-tag">C++</span>
+                            <span class="skill-tag">PyTorch</span>
+                            <span class="skill-tag">TensorFlow</span>
+                            <span class="skill-tag">Git</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <h3>Tools & Platforms</h3>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Linux</span>
+                            <span class="skill-tag">Docker</span>
+                            <span class="skill-tag">CUDA</span>
+                            <span class="skill-tag">OpenCV</span>
+                            <span class="skill-tag">Gazebo</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="projects">
+                <h2 class="section-title">Projects</h2>
+                <div class="projects-grid">
+                    <div class="project-card featured">
+                        <div class="project-header">
+                            <h3>Visual-based Spatial Audio Generation System</h3>
+                            <span class="project-type">Research Publication</span>
+                        </div>
+                        <div class="project-meta">
+                            <span class="tech-pill">Python</span>
+                            <span class="tech-pill">YOLOv8</span>
+                            <span class="tech-pill">Computer Vision</span>
+                            <span class="tech-pill">Audio Processing</span>
+                        </div>
+                        <p class="project-description">
+                            Published research on an automated system integrating face detection, monocular depth estimation, and spatial audio techniques for multi-speaker environments. The system transforms mono audio into binaural formats without requiring additional dataset training, significantly improving spatial consistency between audio and video.
+                        </p>
+                        <div class="project-authors">
+                            Co-authors: Xiaojing Liu, Yan Wang, Joshua Reiss
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h3>AI and Navigation Engineer</h3>
+                            <span class="project-type">UCL Rover Team</span>
+                        </div>
+                        <div class="project-meta">
+                            <span class="tech-pill">ROS2</span>
+                            <span class="tech-pill">C++</span>
+                            <span class="tech-pill">Autonomous Nav</span>
+                            <span class="tech-pill">Sensor Fusion</span>
+                        </div>
+                        <p class="project-description">
+                            Implemented autonomous navigation and sensor fusion pipelines for planetary rover simulation. Developed robust algorithms for Mars-like terrain navigation and obstacle avoidance systems.
+                        </p>
+                        <div class="project-timeline">Oct 2025 – Present</div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h3>Distributed Autonomy Stack</h3>
+                            <span class="project-type">BlueROV2</span>
+                        </div>
+                        <div class="project-meta">
+                            <span class="tech-pill">C++</span>
+                            <span class="tech-pill">ROS2</span>
+                            <span class="tech-pill">Kalman Filters</span>
+                            <span class="tech-pill">DDS</span>
+                        </div>
+                        <p class="project-description">
+                            Developed a multi-node C++ perception and control stack for underwater robotics using Kalman filtering and DDS communication protocols. Achieved reliable state estimation and control in dynamic marine environments.
+                        </p>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h3>HPC Socioeconomic Inference Pipeline</h3>
+                            <span class="project-type">Large-Scale Vision</span>
+                        </div>
+                        <div class="project-meta">
+                            <span class="tech-pill">Python</span>
+                            <span class="tech-pill">YOLOv5</span>
+                            <span class="tech-pill">HPC</span>
+                            <span class="tech-pill">Data Analysis</span>
+                        </div>
+                        <p class="project-description">
+                            Built a scalable computer vision inference pipeline for processing large visual datasets. Analyzed output trends to extract socioeconomic insights using high-performance computing infrastructure.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contact">
+                <h2 class="section-title">Get In Touch</h2>
+                <div class="contact-grid">
+                    <div class="contact-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                        <h3>Email</h3>
+                        <a href="mailto:your.email@ucl.ac.uk">your.email@ucl.ac.uk</a>
+                    </div>
+
+                    <div class="contact-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                        <h3>LinkedIn</h3>
+                        <a href="https://linkedin.com/in/yourprofile" target="_blank">linkedin.com/in/yourprofile</a>
+                    </div>
+
+                    <div class="contact-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        <h3>GitHub</h3>
+                        <a href="https://github.com/yourusername" target="_blank">github.com/yourusername</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2026 Ogulcan Gurelli | Built with retro pixels & future tech</p>
+        </footer>
+    </div>
+</body>
+</html>
